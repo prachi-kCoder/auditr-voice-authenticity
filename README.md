@@ -2,6 +2,7 @@
 # Auditr: Deepfake Voice Forensics 🔍🎙️
 ## Project info
 <img width="1819" height="855" alt="image" src="https://github.com/user-attachments/assets/406e24fd-9111-4b3a-b84b-582bedfc6fb6" />
+<img width="790" height="395" alt="image" src="https://github.com/user-attachments/assets/fd1ce90c-9405-46b4-b0b3-3d7b511c5b1e" />
 
 
 ## Overview
