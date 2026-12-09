@@ -1,0 +1,1 @@
+- Installability and offline app-shell caching use `vite-plugin-pwa` with one guarded registration wrapper; this prevents workers in Lovable previews and keeps sensitive audio/results out of caches.
