@@ -1,3 +1,4 @@
+/// <reference types="vite-plugin-pwa/client" />
 import { registerSW } from "virtual:pwa-register";
 
 const previewSuffixes = [".lovable.app", ".gpt-eng.com", ".gptengineer.run"];
