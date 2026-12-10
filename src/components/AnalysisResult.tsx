@@ -3,6 +3,8 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { AnalysisMode, Tone } from "@/lib/analysis/model";
+import { TONE_STYLES } from "@/lib/analysis/ui";
 
 export interface AnalysisData {
   isAuthentic: boolean;
@@ -21,6 +23,15 @@ export interface AnalysisData {
   };
   spectralData: Array<{ frequency: number; amplitude: number }>;
   temporalData: Array<{ time: number; energy: number }>;
+  // Optional extensions (all backward compatible): richer verdicts from the shared analysis service.
+  verdictLabel?: string;
+  verdictDescription?: string;
+  tone?: Tone;
+  recommendation?: string;
+  /** "demo" results are labelled as simulated. */
+  mode?: AnalysisMode;
+  /** False when the analysis service didn't report signal quality. */
+  hasSignalQuality?: boolean;
 }
 
 interface AnalysisResultProps {
@@ -29,36 +40,40 @@ interface AnalysisResultProps {
 
 const AnalysisResult = ({ result }: AnalysisResultProps) => {
   const { isAuthentic, confidence, details, sourceAttribution, acousticEnvironment, spectralData, temporalData } = result;
+  const tone = result.tone ?? (isAuthentic ? "success" : "danger");
+  const styles = TONE_STYLES[tone];
+  const StatusIcon = tone === "success" ? CheckCircle2 : tone === "warning" ? AlertTriangle : XCircle;
+  const hasVisuals = spectralData.length > 0 || temporalData.length > 0;
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
       {/* Main Status Card */}
       <Card className={`
         p-6 md:p-8 border-2 transition-all duration-500
-        ${isAuthentic 
-          ? 'border-success bg-success/5 shadow-glow-success' 
-          : 'border-destructive bg-destructive/5 shadow-glow-danger'
-        }
+        ${styles.border} ${styles.softBg} ${styles.glow}
       `}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Status Icon and Title */}
           <div className="lg:col-span-3 text-center space-y-4">
-            <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 rounded-full bg-background/50">
-              {isAuthentic ? (
-                <CheckCircle2 className="w-10 h-10 md:w-12 md:h-12 text-success" />
-              ) : (
-                <XCircle className="w-10 h-10 md:w-12 md:h-12 text-destructive" />
-              )}
+            {result.mode === "demo" && (
+              <span className="inline-flex items-center rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs font-medium text-warning">
+                Demo: simulated result, not a real analysis
+              </span>
+            )}
+            <div className="flex justify-center">
+              <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 rounded-full bg-background/50">
+                <StatusIcon className={`w-10 h-10 md:w-12 md:h-12 ${styles.text}`} />
+              </div>
             </div>
-            
+
             <div>
               <h2 className="text-2xl md:text-3xl font-bold mb-2">
-                {isAuthentic ? 'Authentic Audio' : 'Synthetic Audio Detected'}
+                {result.verdictLabel ?? (isAuthentic ? 'Authentic Audio' : 'Synthetic Audio Detected')}
               </h2>
               <p className="text-sm md:text-base text-muted-foreground">
-                {isAuthentic 
+                {result.verdictDescription ?? (isAuthentic
                   ? 'This audio appears to be genuine human speech'
-                  : 'This audio shows signs of AI generation or manipulation'
+                  : 'This audio shows signs of AI generation or manipulation')
                 }
               </p>
             </div>
@@ -70,7 +85,7 @@ const AnalysisResult = ({ result }: AnalysisResultProps) => {
               <Shield className="w-5 h-5 text-primary" />
               <span className="text-sm font-medium">Confidence Score</span>
             </div>
-            <div className={`text-3xl md:text-4xl font-bold ${isAuthentic ? 'text-success' : 'text-destructive'}`}>
+            <div className={`text-3xl md:text-4xl font-bold ${styles.text}`}>
               {confidence}%
             </div>
             <Progress value={confidence} className="h-2" />
@@ -100,7 +115,7 @@ const AnalysisResult = ({ result }: AnalysisResultProps) => {
               <span className="text-sm font-medium">Environment Quality</span>
             </div>
             <div className="text-3xl md:text-4xl font-bold text-foreground">
-              {acousticEnvironment.qualityScore}/10
+              {result.hasSignalQuality === false ? "N/A" : `${acousticEnvironment.qualityScore}/10`}
             </div>
             <div className="text-xs md:text-sm text-muted-foreground">
               {acousticEnvironment.backgroundNoise}
@@ -122,7 +137,8 @@ const AnalysisResult = ({ result }: AnalysisResultProps) => {
         </div>
       </Card>
 
-      {/* Interactive Visualizations */}
+      {/* Interactive Visualizations (only when the analysis supplied chart data) */}
+      {hasVisuals && (
       <Card className="p-4 md:p-6 border-2 border-border">
         <div className="flex items-center gap-2 mb-6">
           <Waves className="w-5 h-5 text-primary" />
@@ -199,7 +215,7 @@ const AnalysisResult = ({ result }: AnalysisResultProps) => {
                   <Line 
                     type="monotone" 
                     dataKey="energy" 
-                    stroke={isAuthentic ? 'hsl(var(--success))' : 'hsl(var(--destructive))'} 
+                    stroke={styles.color}
                     strokeWidth={3}
                     dot={{ r: 4 }}
                   />
@@ -212,6 +228,7 @@ const AnalysisResult = ({ result }: AnalysisResultProps) => {
           </TabsContent>
         </Tabs>
       </Card>
+      )}
 
       {/* Acoustic Environment Audit */}
       <Card className="p-4 md:p-6 border-2 border-border">
@@ -263,19 +280,16 @@ const AnalysisResult = ({ result }: AnalysisResultProps) => {
       {/* Recommendation */}
       <Card className={`
         p-4 md:p-6 border-2
-        ${isAuthentic 
-          ? 'border-success bg-success/10' 
-          : 'border-destructive bg-destructive/10'
-        }
+        ${styles.border} ${styles.mediumBg}
       `}>
         <div className="flex items-start gap-3">
-          <Shield className={`w-5 h-5 mt-0.5 flex-shrink-0 ${isAuthentic ? 'text-success' : 'text-destructive'}`} />
+          <Shield className={`w-5 h-5 mt-0.5 flex-shrink-0 ${styles.text}`} />
           <div>
             <h4 className="font-semibold mb-1">Forensic Recommendation</h4>
             <p className="text-sm">
-              {isAuthentic 
+              {result.recommendation ?? (isAuthentic
                 ? 'No further action required. Audio appears authentic with natural human speech characteristics.'
-                : 'Exercise caution. Evidence suggests synthetic origin. Verify through alternative channels and consider the context of usage before trusting this audio.'}
+                : 'Exercise caution. Evidence suggests synthetic origin. Verify through alternative channels and consider the context of usage before trusting this audio.')}
             </p>
           </div>
         </div>

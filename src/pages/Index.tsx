@@ -4,6 +4,7 @@ import Features from "@/components/Features";
 import HowItWorks from "@/components/HowItWorks";
 import Security from "@/components/Security";
 import Pricing from "@/components/Pricing";
+import UseCaseExplorer from "@/components/usecases/UseCaseExplorer";
 import { Button } from "@/components/ui/button";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useEffect } from "react";
@@ -29,6 +30,7 @@ const Index = () => {
       <Header />
       <Hero />
       <Features />
+      <UseCaseExplorer />
       <HowItWorks />
       <Security />
       <Pricing />
@@ -70,6 +72,8 @@ const Index = () => {
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li><button onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })} className="hover:text-primary bg-transparent border-none cursor-pointer">Features</button></li>
                 <li><button onClick={() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })} className="hover:text-primary bg-transparent border-none cursor-pointer">How It Works</button></li>
+                <li><button onClick={() => navigate("/live-call-screening")} className="hover:text-primary bg-transparent border-none cursor-pointer">Live Call Screening</button></li>
+                <li><button onClick={() => navigate("/voice-note-verification")} className="hover:text-primary bg-transparent border-none cursor-pointer">Voice Note Verification</button></li>
                 <li><button onClick={() => document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" })} className="hover:text-primary bg-transparent border-none cursor-pointer">Pricing</button></li>
               </ul>
             </div>
@@ -89,7 +93,7 @@ const Index = () => {
             </div>
           </div>
           <div className="pt-8 border-t border-border text-center text-sm text-muted-foreground">
-            © 2024 Auditr. All rights reserved. SOC 2 Compliant.
+            © 2026 Auditr. All rights reserved.
           </div>
         </div>
       </footer>
