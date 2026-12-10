@@ -208,18 +208,6 @@ Copy the example environment file:
 cp .env.example .env
 ```
 
-Configure the values required by your environment:
-
-```env
-VITE_AUDITR_API_URL=
-VITE_SUPABASE_URL=
-VITE_SUPABASE_PUBLISHABLE_KEY=
-```
-
-- `VITE_AUDITR_API_URL`: Base URL of the Auditr-compatible analysis service. Leave unset if you only want to explore the demo experience.
-- `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`: Required only for the sign-in pages. Without them, the rest of the application remains usable and the authentication pages display an explanatory notice.
-
-**Security:** Vite exposes `VITE_` variables to the browser bundle. Never place private API keys, service-role keys, database passwords, or other secrets in these variables. Keep credentials on the server and use an authenticated backend proxy.
 
 ### 4. Start the development server
 
