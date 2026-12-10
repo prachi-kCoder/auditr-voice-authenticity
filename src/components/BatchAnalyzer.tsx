@@ -4,6 +4,10 @@ import { Play, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import BatchUpload from "./BatchUpload";
 import BatchSummaryDashboard from "./BatchSummaryDashboard";
+import AnalysisModeBanner from "@/components/analysis/AnalysisModeBanner";
+import { analyzeAudio } from "@/lib/analysis/service";
+import { historyStore } from "@/lib/analysis/history";
+import { toBatchData } from "@/lib/analysis/adapters";
 
 export interface BatchAnalysisData {
   fileName: string;
@@ -41,43 +45,18 @@ const BatchAnalyzer = () => {
     setResults([]);
 
     const newResults: BatchAnalysisData[] = [];
+    let failed = 0;
 
     for (let i = 0; i < currentFiles.length; i++) {
       const file = currentFiles[i];
-      
-      // Simulate processing time
-      await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 1000));
-
-      const isAuthentic = Math.random() > 0.4;
-      const confidence = isAuthentic 
-        ? 85 + Math.random() * 14
-        : 75 + Math.random() * 20;
-
-      const types = ['Text-to-Speech', 'Voice Cloning', 'Voice Conversion', 'Neural Vocoder'];
-      const vendors = ['ElevenLabs', 'Google WaveNet', 'Microsoft Azure', 'Amazon Polly', 'Custom Model'];
-      
-      const result: BatchAnalysisData = {
-        fileName: file.name,
-        fileSize: file.size,
-        isAuthentic,
-        confidence,
-        processingTime: 1.2 + Math.random() * 2,
-        sourceAttribution: {
-          type: isAuthentic ? 'Human Voice' : types[Math.floor(Math.random() * types.length)],
-          confidence: 70 + Math.random() * 25,
-          vendor: isAuthentic ? 'N/A' : vendors[Math.floor(Math.random() * vendors.length)]
-        },
-        threatLevel: isAuthentic 
-          ? 'low' 
-          : confidence > 90 
-            ? 'critical' 
-            : confidence > 75 
-              ? 'high' 
-              : 'medium'
-      };
-
-      newResults.push(result);
-      setResults([...newResults]);
+      try {
+        const result = await analyzeAudio(file, { source: "batch", demoDurationMs: 700 });
+        historyStore.add({ source: "batch", fileName: file.name, fileSizeBytes: file.size, result });
+        newResults.push(toBatchData(result, file));
+        setResults([...newResults]);
+      } catch {
+        failed++;
+      }
       setProgress(((i + 1) / currentFiles.length) * 100);
     }
 
@@ -85,7 +64,10 @@ const BatchAnalyzer = () => {
     
     toast({
       title: "Batch analysis complete",
-      description: `Successfully analyzed ${currentFiles.length} audio file${currentFiles.length !== 1 ? 's' : ''}.`,
+      description: failed
+        ? `${newResults.length} analyzed, ${failed} failed. Check your connection and retry the failed files.`
+        : `Successfully analyzed ${currentFiles.length} audio file${currentFiles.length !== 1 ? 's' : ''}.`,
+      variant: failed ? "destructive" : undefined,
     });
   };
 
@@ -108,6 +90,7 @@ const BatchAnalyzer = () => {
         </div>
 
         <div className="space-y-8">
+          <AnalysisModeBanner />
           <BatchUpload onFilesSelect={handleFilesSelect} />
 
           {currentFiles.length > 0 && !results.length && (

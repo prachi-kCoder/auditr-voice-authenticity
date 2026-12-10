@@ -18,8 +18,15 @@ const Header = () => {
     }
   };
 
+  const pageLinks = [
+    { label: "Call Screening", to: "/live-call-screening" },
+    { label: "Voice Notes", to: "/voice-note-verification" },
+    { label: "Dashboard", to: "/dashboard" },
+  ];
+
   const navItems = [
     { label: "Features", id: "features" },
+    { label: "Use Cases", id: "use-cases" },
     { label: "How It Works", id: "how-it-works" },
     { label: "Security", id: "security" },
     { label: "Pricing", id: "pricing" },
@@ -37,7 +44,7 @@ const Header = () => {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-6">
             {navItems.map((item) => (
               <button
                 key={item.id}
@@ -47,19 +54,31 @@ const Header = () => {
                 {item.label}
               </button>
             ))}
+            {pageLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                aria-current={location.pathname === link.to ? "page" : undefined}
+                className={`transition-colors text-sm font-medium ${location.pathname === link.to ? "text-primary" : "text-foreground/80 hover:text-primary"}`}
+              >
+                {link.label}
+              </Link>
+            ))}
             <Link to="/api-docs" className="text-foreground/80 hover:text-primary transition-colors text-sm font-medium">
               API
             </Link>
           </nav>
 
           <div className="flex items-center gap-4">
-            <Button variant="default" onClick={() => navigate("/dashboard")}>
+            <Button variant="default" className="hidden sm:inline-flex" onClick={() => navigate("/dashboard")}>
               Start Analysis
             </Button>
 
             {/* Mobile hamburger */}
             <button
-              className="md:hidden text-foreground"
+              className="lg:hidden text-foreground"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(!mobileOpen)}
             >
               {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -69,7 +88,7 @@ const Header = () => {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <nav className="md:hidden mt-4 pb-4 border-t border-border pt-4 space-y-3">
+          <nav className="lg:hidden mt-4 pb-4 border-t border-border pt-4 space-y-3">
             {navItems.map((item) => (
               <button
                 key={item.id}
@@ -78,6 +97,16 @@ const Header = () => {
               >
                 {item.label}
               </button>
+            ))}
+            {pageLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className="block text-foreground/80 hover:text-primary transition-colors py-2"
+                onClick={() => setMobileOpen(false)}
+              >
+                {link.label}
+              </Link>
             ))}
             <Link
               to="/api-docs"
